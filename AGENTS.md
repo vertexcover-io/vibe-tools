@@ -1,6 +1,6 @@
 # Conventions for ai-experiments
 
-This repo is a flat collection of small utilities — Python scripts, Bash scripts, HTML/JS pages — built entirely via prompts, skills, and coding agents. Every line of code and text was written by an LLM.
+This repo is a flat collection of small utilities — Python, Bash and Go scripts, HTML/JS pages — built entirely via prompts, skills, and coding agents. Every line of code and text was written by an LLM.
 
 Inspired by [simonw/tools](https://github.com/simonw/tools) and [vertexcover-io/research](https://github.com/vertexcover-io/research).
 
@@ -37,6 +37,7 @@ Use the comment syntax appropriate to the language:
   ```
   /* AI-generated. See PROMPT.md for the prompts and model used. */
   ```
+- **Go:** `// AI-generated. See PROMPT.md for the prompts and model used.` then a blank line. If the file has a `//go:build` line, the header goes above it.
 
 The reference is to the sibling `PROMPT.md` in the same tool folder — no path prefix needed.
 
@@ -64,6 +65,14 @@ Example header:
 ## Bash tools
 
 - Start with `#!/usr/bin/env bash` and `set -euo pipefail`.
+
+## Go tools
+
+- One Go module per tool folder (`go.mod` inside it), `package main`, no subpackages.
+- The main file is named after the folder (e.g. `stackup/stackup.go`). Other files can split by job (`config.go`, `tmux.go`). Tests sit next to them as `*_test.go`.
+- Prefer the standard library. Keep dependencies few.
+- Install with `GOBIN="$HOME/.local/bin" go install .` from the tool folder.
+- Before calling it done: `gofmt -l .` prints nothing, and `go vet ./...` and `go test ./...` pass.
 
 ## Top-level README
 
