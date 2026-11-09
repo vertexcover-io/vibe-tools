@@ -76,3 +76,11 @@ why outside vibe-tools?
 ```
 
 Moved the tool into `vibe-tools/stackup/`, renamed `main.go` to `stackup.go`, added the AI-generated headers, and changed the install target to `~/.local/bin`.
+
+## 3. Restart one service
+
+```
+add support for restarting single service
+```
+
+Added `stackup restart SERVICE...`: finds the service's pane (tagged with a `@stackup_service` pane option), sends Ctrl-C, waits up to 10s for it to exit, then types the run command again. Refuses to type into a service that did not stop.

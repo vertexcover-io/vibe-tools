@@ -45,6 +45,7 @@ services:                        # file order = pane/tab order
 | `stackup [-f FILE]... [-l LAYOUT]` | Start every service, one pane each, then attach. If the session already runs, just attach. |
 | `stackup attach` | Attach to the running session. |
 | `stackup logs [SERVICE...]` | Open the merged log, optionally only some services. |
+| `stackup restart SERVICE...` | Restart only those services, in their own panes. Ctrl-C, wait up to 10s, start again. Others keep running. |
 | `stackup stop` | Ctrl-C every pane, wait up to 10s, then kill the session. |
 
 Layouts (`-l`, default `grid`):
@@ -82,7 +83,7 @@ tmux:
 | `Ctrl-b z` | Zoom the current pane in or out |
 | `Ctrl-b n` / `Ctrl-b p` | Next / previous window (`tabs` layout) |
 | `Ctrl-b [` / mouse wheel | Scroll back; `q` leaves |
-| `Ctrl-C`, then `↑`, then `Enter` | Restart one service |
+| `Ctrl-C`, then `↑`, then `Enter` | Restart the service in this pane (or run `stackup restart SERVICE`) |
 
 lnav (`stackup logs`):
 

@@ -25,6 +25,7 @@ Usage:
   stackup [-f FILE]... [-l grid|tabs|horizontal|vertical|logs]
   stackup attach [-f FILE]...
   stackup logs [-f FILE]... [SERVICE...]
+  stackup restart [-f FILE]... SERVICE...
   stackup stop [-f FILE]...
 
 Flags:
@@ -47,7 +48,7 @@ type exitCode int
 func (e exitCode) Error() string { return fmt.Sprintf("exit status %d", int(e)) }
 
 var (
-	subcommands = []string{"attach", "logs", "stop", "_run"}
+	subcommands = []string{"attach", "logs", "restart", "stop", "_run"}
 	safeArg     = regexp.MustCompile(`^[A-Za-z0-9_./=:@%+,-]+$`)
 )
 
@@ -99,6 +100,11 @@ func checkArgs(a args) error {
 	switch a.cmd {
 	case "logs":
 		return nil
+	case "restart":
+		if len(a.rest) == 0 {
+			return errors.New("restart needs at least one service")
+		}
+		return nil
 	case "_run":
 		if len(a.rest) != 1 {
 			return errors.New("_run needs exactly one service")
@@ -126,6 +132,8 @@ func dispatch(argv []string) error {
 		return cmdAttach(t, cfg)
 	case "logs":
 		return cmdLogs(cfg, a.rest)
+	case "restart":
+		return cmdRestart(t, cfg, a.rest)
 	case "stop":
 		return stopSession(t, cfg.Session, hasChildren, 10*time.Second, 200*time.Millisecond)
 	case "_run":
@@ -169,11 +177,32 @@ func cmdAttach(t tmux, cfg Config) error {
 	return attachSession(t, cfg.Session, os.Getenv("TMUX") != "")
 }
 
-func cmdLogs(cfg Config, services []string) error {
+func checkServices(cfg Config, services []string) error {
 	for _, s := range services {
 		if _, ok := cfg.service(s); !ok {
 			return fmt.Errorf("unknown service %q", s)
 		}
+	}
+	return nil
+}
+
+func cmdRestart(t tmux, cfg Config, services []string) error {
+	if err := checkServices(cfg, services); err != nil {
+		return err
+	}
+	exe := selfCommand()
+	for _, s := range services {
+		if err := restartService(t, cfg.Session, s, runCommand(exe, cfg.Files, s), hasChildren, 10*time.Second, 200*time.Millisecond); err != nil {
+			return err
+		}
+		fmt.Printf("stackup: restarted %s\n", s)
+	}
+	return nil
+}
+
+func cmdLogs(cfg Config, services []string) error {
+	if err := checkServices(cfg, services); err != nil {
+		return err
 	}
 	if err := prepareLogs(cfg, false); err != nil {
 		return err

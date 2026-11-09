@@ -79,10 +79,12 @@ func TestStartSessionGrid(t *testing.T) {
 		{"set-option", "-w", "-t", "%0", "pane-border-format", " #{pane_title} "},
 		{"select-pane", "-t", "%0", "-T", "a"},
 		{"set-option", "-p", "-t", "%0", "allow-set-title", "off"},
+		{"set-option", "-p", "-t", "%0", "@stackup_service", "a"},
 		{"send-keys", "-t", "%0", "-l", "stackup _run a"},
 		{"send-keys", "-t", "%0", "Enter"},
 		{"select-pane", "-t", "%1", "-T", "b"},
 		{"set-option", "-p", "-t", "%1", "allow-set-title", "off"},
+		{"set-option", "-p", "-t", "%1", "@stackup_service", "b"},
 		{"send-keys", "-t", "%1", "-l", "stackup _run b"},
 		{"send-keys", "-t", "%1", "Enter"},
 		{"set-option", "-t", "=proj:", "mouse", "on"},
@@ -129,7 +131,7 @@ func TestStartSessionTabs(t *testing.T) {
 	if len(f.commands("split-window")) != 0 || len(f.commands("select-layout")) != 0 {
 		t.Error("tabs should not split or lay out")
 	}
-	if n := len(f.commands("set-option")); n != 4+3*2+3 {
+	if n := len(f.commands("set-option")); n != 4+3*2+3*2 {
 		t.Errorf("want border options per window, got %d set-options", n)
 	}
 	if last := f.calls[len(f.calls)-1]; !reflect.DeepEqual(last, []string{"select-window", "-t", "%0"}) {
@@ -179,7 +181,7 @@ func TestStopSessionInterruptsWaitsAndKills(t *testing.T) {
 	}
 	want := [][]string{
 		{"has-session", "-t", "=proj"},
-		{"list-panes", "-s", "-t", "=proj:", "-F", "#{pane_id} #{pane_pid}"},
+		{"list-panes", "-s", "-t", "=proj:", "-F", "#{pane_id} #{pane_pid} #{@stackup_service}"},
 		{"send-keys", "-t", "%3", "C-c"},
 		{"send-keys", "-t", "%4", "C-c"},
 		{"kill-session", "-t", "=proj"},
@@ -211,6 +213,56 @@ func TestStopSessionMissing(t *testing.T) {
 	err := stopSession(f, "proj", func(string) bool { return false }, time.Second, time.Millisecond)
 	if err == nil || !strings.Contains(err.Error(), "not running") {
 		t.Errorf("err = %v", err)
+	}
+}
+
+func TestRestartServiceInterruptsWaitsAndRetypes(t *testing.T) {
+	f := &fakeTmux{listPanes: "%3 100 web\n%4 200 db\n"}
+	polls := 0
+	busy := func(pid string) bool {
+		polls++
+		return pid == "200" && polls < 3
+	}
+	if err := restartService(f, "proj", "db", "stackup _run db", busy, time.Second, time.Millisecond); err != nil {
+		t.Fatal(err)
+	}
+	want := [][]string{
+		{"has-session", "-t", "=proj"},
+		{"list-panes", "-s", "-t", "=proj:", "-F", "#{pane_id} #{pane_pid} #{@stackup_service}"},
+		{"copy-mode", "-q", "-t", "%4"},
+		{"send-keys", "-t", "%4", "C-c"},
+		{"send-keys", "-t", "%4", "-l", "stackup _run db"},
+		{"send-keys", "-t", "%4", "Enter"},
+	}
+	if !reflect.DeepEqual(f.calls, want) {
+		t.Errorf("calls:\n%s", dump(f.calls))
+	}
+	if polls < 3 {
+		t.Errorf("did not wait for the old process, polls = %d", polls)
+	}
+}
+
+func TestRestartServiceGivesUpIfStillRunning(t *testing.T) {
+	f := &fakeTmux{listPanes: "%4 200 db\n"}
+	err := restartService(f, "proj", "db", "x", func(string) bool { return true }, 30*time.Millisecond, 5*time.Millisecond)
+	if err == nil || !strings.Contains(err.Error(), "did not stop") {
+		t.Errorf("err = %v", err)
+	}
+	for _, c := range f.commands("send-keys") {
+		if c[3] != "C-c" {
+			t.Errorf("must not type into a running service: %v", c)
+		}
+	}
+}
+
+func TestRestartServiceErrors(t *testing.T) {
+	missing := &fakeTmux{missing: true}
+	if err := restartService(missing, "proj", "db", "x", nil, time.Second, time.Millisecond); err == nil || !strings.Contains(err.Error(), "not running") {
+		t.Errorf("missing session: %v", err)
+	}
+	noPane := &fakeTmux{listPanes: "%3 100 web\n"}
+	if err := restartService(noPane, "proj", "db", "x", nil, time.Second, time.Millisecond); err == nil || !strings.Contains(err.Error(), `no pane for service "db"`) {
+		t.Errorf("no pane: %v", err)
 	}
 }
 

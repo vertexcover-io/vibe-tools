@@ -70,6 +70,8 @@ func TestParseArgs(t *testing.T) {
 		{[]string{"-f", "a.yaml", "-f", "b.yaml", "-l", "tabs"}, "up", []string{"a.yaml", "b.yaml"}, "tabs", []string{}, false},
 		{[]string{"logs", "-f", "x.yaml", "db", "web"}, "logs", []string{"x.yaml"}, "", []string{"db", "web"}, false},
 		{[]string{"_run", "db"}, "_run", []string{"stackup.yaml"}, "", []string{"db"}, false},
+		{[]string{"restart", "-f", "x.yaml", "db", "web"}, "restart", []string{"x.yaml"}, "", []string{"db", "web"}, false},
+		{[]string{"restart"}, "", nil, "", nil, true},
 		{[]string{"stop", "-l", "grid"}, "", nil, "", nil, true},
 		{[]string{"-l", "diagonal"}, "", nil, "", nil, true},
 		{[]string{"attach", "extra"}, "", nil, "", nil, true},

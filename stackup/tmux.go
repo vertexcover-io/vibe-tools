@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"slices"
 	"strings"
 	"time"
 )
@@ -92,6 +93,7 @@ func startSession(t tmux, cfg Config, layout string, runCmd func(Service) string
 		cmds = append(cmds,
 			[]string{"select-pane", "-t", panes[i], "-T", s.Name},
 			[]string{"set-option", "-p", "-t", panes[i], "allow-set-title", "off"},
+			[]string{"set-option", "-p", "-t", panes[i], "@stackup_service", s.Name},
 			[]string{"send-keys", "-t", panes[i], "-l", runCmd(s)},
 			[]string{"send-keys", "-t", panes[i], "Enter"})
 	}
@@ -160,28 +162,66 @@ func runAll(t tmux, cmds [][]string) error {
 	return nil
 }
 
-func stopSession(t tmux, session string, busy func(pid string) bool, timeout, poll time.Duration) error {
+type pane struct{ id, pid, service string }
+
+func listPanes(t tmux, session string) ([]pane, error) {
 	if !sessionExists(t, session) {
-		return fmt.Errorf("session %q is not running", session)
+		return nil, fmt.Errorf("session %q is not running", session)
 	}
-	out, err := t.run("list-panes", "-s", "-t", sessionTarget(session), "-F", "#{pane_id} #{pane_pid}")
+	out, err := t.run("list-panes", "-s", "-t", sessionTarget(session), "-F", "#{pane_id} #{pane_pid} #{@stackup_service}")
+	if err != nil {
+		return nil, err
+	}
+	panes := []pane{}
+	for _, line := range strings.Split(strings.TrimSpace(out), "\n") {
+		f := strings.Fields(line)
+		if len(f) < 2 {
+			continue
+		}
+		p := pane{id: f[0], pid: f[1]}
+		if len(f) > 2 {
+			p.service = f[2]
+		}
+		panes = append(panes, p)
+	}
+	return panes, nil
+}
+
+func stopSession(t tmux, session string, busy func(pid string) bool, timeout, poll time.Duration) error {
+	panes, err := listPanes(t, session)
 	if err != nil {
 		return err
 	}
 	pids := []string{}
-	for _, line := range strings.Split(strings.TrimSpace(out), "\n") {
-		id, pid, ok := strings.Cut(line, " ")
-		if !ok {
-			continue
-		}
-		if _, err := t.run("send-keys", "-t", id, "C-c"); err != nil {
+	for _, p := range panes {
+		if _, err := t.run("send-keys", "-t", p.id, "C-c"); err != nil {
 			return err
 		}
-		pids = append(pids, pid)
+		pids = append(pids, p.pid)
 	}
 	waitIdle(pids, busy, timeout, poll)
 	_, err = t.run("kill-session", "-t", "="+session)
 	return err
+}
+
+func restartService(t tmux, session, service, runCmd string, busy func(pid string) bool, timeout, poll time.Duration) error {
+	panes, err := listPanes(t, session)
+	if err != nil {
+		return err
+	}
+	i := slices.IndexFunc(panes, func(p pane) bool { return p.service == service })
+	if i < 0 {
+		return fmt.Errorf("no pane for service %q in session %q", service, session)
+	}
+	p := panes[i]
+	if err := runAll(t, [][]string{{"copy-mode", "-q", "-t", p.id}, {"send-keys", "-t", p.id, "C-c"}}); err != nil {
+		return err
+	}
+	waitIdle([]string{p.pid}, busy, timeout, poll)
+	if busy(p.pid) {
+		return fmt.Errorf("service %q did not stop within %v; not restarting", service, timeout)
+	}
+	return runAll(t, [][]string{{"send-keys", "-t", p.id, "-l", runCmd}, {"send-keys", "-t", p.id, "Enter"}})
 }
 
 func waitIdle(pids []string, busy func(string) bool, timeout, poll time.Duration) {

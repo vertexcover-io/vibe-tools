@@ -303,6 +303,41 @@ func TestStopLeavesNoSession(t *testing.T) {
 	}
 }
 
+func TestRestartOneService(t *testing.T) {
+	p := newProject(t, `  a:
+    cmd: echo started-a; sleep 60
+  b:
+    cmd: echo started-b; sleep 60
+`)
+	p.up("grid")
+	p.waitLog("all.log", "started-a", 15*time.Second)
+	p.waitLog("all.log", "started-b", 15*time.Second)
+	before := p.list("list-panes", "#{pane_id} #{@stackup_service}")
+
+	if out, err := p.stackup("restart", "a"); err != nil {
+		t.Fatalf("restart: %v %s", err, out)
+	}
+	deadline := time.Now().Add(15 * time.Second)
+	for strings.Count(p.readLog("a.log"), "started-a") < 2 {
+		if time.Now().After(deadline) {
+			t.Fatalf("a never restarted:\n%s", p.readLog("all.log"))
+		}
+		time.Sleep(100 * time.Millisecond)
+	}
+	if !strings.Contains(p.readLog("a.log"), "[stackup] a stopped") {
+		t.Errorf("a was not stopped first:\n%s", p.readLog("a.log"))
+	}
+	if n := strings.Count(p.readLog("b.log"), "started-b"); n != 1 {
+		t.Errorf("b started %d times; it should be left alone", n)
+	}
+	if after := p.list("list-panes", "#{pane_id} #{@stackup_service}"); !slices.Equal(before, after) {
+		t.Errorf("panes changed: %v -> %v", before, after)
+	}
+	if out, err := p.stackup("restart", "ghost"); err == nil || !strings.Contains(out, `unknown service "ghost"`) {
+		t.Errorf("restart ghost: %v %s", err, out)
+	}
+}
+
 func TestUpWhenRunningDoesNotRecreate(t *testing.T) {
 	p := newProject(t, threeServices)
 	p.up("grid")
