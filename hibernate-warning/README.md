@@ -1,3 +1,3 @@
 # hibernate-warning
 
-Moved to [kgritesh/hibernate-warning](https://github.com/kgritesh/hibernate-warning).
+Moved to [vertexcover-io/hibernate-warning](https://github.com/vertexcover-io/hibernate-warning).
