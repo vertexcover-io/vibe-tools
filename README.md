@@ -117,9 +117,9 @@ for dirname, commit_date in tools_with_dates:
 ]]]-->
 ## 14 tools
 
-### [hibernate-warning](https://github.com/vertexcover-io/vibe-tools/tree/master/hibernate-warning#readme) (2026-12-27 06:25)
+### [hibernate-warning](https://github.com/vertexcover-io/vibe-tools/tree/master/hibernate-warning#readme) (2026-12-27 06:46)
 
-*No description available — auto-summary unavailable.*
+Mac menu bar app that warns you before a low battery hibernates your Mac. Moved to [kgritesh/hibernate-warning](https://github.com/kgritesh/hibernate-warning).
 
 ### [stackup](https://github.com/vertexcover-io/vibe-tools/tree/master/stackup#readme) (2026-11-09 08:16)
 
