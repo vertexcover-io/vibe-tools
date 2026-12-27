@@ -1,22 +1,34 @@
 # hibernate-warning
 
-Pops up a big dark box in the middle of every screen shortly before a Mac on low battery
-hibernates. The box has no close button, but you can drag it out of the way. It goes away when you
-plug in.
+A small Mac menu bar app. It pops up a box in the middle of every screen shortly before a Mac on
+low battery hibernates. The box has no close button, but you can drag it out of the way. It goes
+away when you plug in.
 
-```bash
-uv run --script hibernate-warning.py test       # show the box for 10 seconds
-uv run --script hibernate-warning.py install    # run in the background from every login
-uv run --script hibernate-warning.py uninstall  # stop and remove it
-```
+## Install
 
-It checks the battery every 10 seconds and warns at 2%. To warn earlier, install with a higher
-number: `install --percent 3`.
+Needs macOS 13 or later, on Apple silicon or Intel.
 
-The "2-3 minutes" is an estimate. macOS does not announce when it will hibernate. On the Mac this
-was built for, it slept at 1% and lost about 1% every 4 minutes. A heavy load drains faster.
+1. Download `hibernate-warning.dmg` from the
+   [releases page](https://github.com/vertexcover-io/vibe-tools/releases?q=hibernate-warning).
+2. Open it and drag **Hibernate Warning** into Applications.
+3. Open the app. macOS blocks it the first time, because it is not notarized by Apple.
+4. Go to **System Settings → Privacy & Security**, scroll down, and click **Open Anyway**.
 
-A 2-second burst of four quick sounds plays when the box appears, then again every minute until you plug in. It follows your Mac's volume, so a muted Mac stays silent.
+It starts at login from then on. The menu bar icon lets you change the warning level (2, 3, 5 or
+10%), turn the sound or start at login off, and test the box.
 
-The box does not take the keyboard, so you can still save your work. Install again if you move
-this folder. Errors go to `~/Library/Logs/hibernate-warning.err`.
+## How it behaves
+
+- It checks the battery every 10 seconds and warns at 2% by default.
+- A 2-second sound plays when the box appears, then every minute until you plug in. A muted Mac
+  stays silent.
+- "2-3 minutes" is an estimate. macOS does not announce when it will hibernate. On the Mac this was
+  built for, it slept at 1% and lost about 1% every 4 minutes. A heavy load drains faster.
+- The box does not take the keyboard, so you can still save your work.
+
+## Build and release
+
+`./build.sh 1.0.0` makes `build/hibernate-warning.dmg`. It needs Xcode or its command line tools.
+
+Pushing a tag named `hibernate-warning-vVERSION`, such as `hibernate-warning-v1.0.0`, builds the DMG
+on GitHub and publishes it as a release.

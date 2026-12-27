@@ -34,3 +34,9 @@ Model / agent: Claude Opus 5.6 via Claude Code.
    work, because only its first 0.3 seconds is audible:
 
    > slightly longer maybe for 2seconds
+8. The Python script and launchd agent were replaced by a Swift menu bar app, with a GitHub release
+   that builds a DMG. The user chose the free route, so the app is ad-hoc signed and not notarized:
+
+   > How to package and release this as an app that can be used by anyone using a mac
+
+   > Free. No make it as part of vibe-coding replace this including a github release generating dmg

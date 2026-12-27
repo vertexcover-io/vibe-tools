@@ -1,0 +1,37 @@
+name: Release hibernate-warning
+
+on:
+  push:
+    tags:
+      - 'hibernate-warning-v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-26
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Build DMG
+        run: ./hibernate-warning/build.sh "${GITHUB_REF_NAME#hibernate-warning-v}"
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > notes.md <<'NOTES'
+          Shows a box you cannot close shortly before a Mac on low battery hibernates. Needs macOS 13 or later, Apple silicon or Intel.
+
+          1. Open the DMG and drag **Hibernate Warning** into Applications.
+          2. Open it. macOS blocks it the first time, because the app is not notarized by Apple.
+          3. Go to **System Settings → Privacy & Security**, scroll down, and click **Open Anyway**.
+
+          It then lives in the menu bar and starts at login.
+          NOTES
+          gh release create "$GITHUB_REF_NAME" hibernate-warning/build/hibernate-warning.dmg \
+            --verify-tag \
+            --title "Hibernate Warning ${GITHUB_REF_NAME#hibernate-warning-v}" \
+            --notes-file notes.md
