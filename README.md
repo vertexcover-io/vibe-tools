@@ -115,55 +115,63 @@ for dirname, commit_date in tools_with_dates:
     print()
 
 ]]]-->
-## 12 tools
+## 14 tools
+
+### [hibernate-warning](https://github.com/vertexcover-io/vibe-tools/tree/master/hibernate-warning#readme) (2026-12-27 06:19)
+
+*No description available — auto-summary unavailable.*
+
+### [stackup](https://github.com/vertexcover-io/vibe-tools/tree/master/stackup#readme) (2026-11-09 08:16)
+
+*No description available — auto-summary unavailable.*
 
 ### [gdrive-open](https://github.com/vertexcover-io/vibe-tools/tree/master/gdrive-open#readme) (2026-10-24 12:28)
 
 *No description available — auto-summary unavailable.*
 
-### [ccpack](https://github.com/vertexcover-io/vibe-tools/tree/master/ccpack#readme) (2026-10-10 04:35)
+### [hiring-triage](https://github.com/vertexcover-io/vibe-tools/tree/master/hiring-triage#readme) (2026-10-10 04:35)
 
-Picks a Claude Code session from an fzf list with a readable conversation preview and zips it, or serves the same picker and transcripts as a local web UI with a download button.
-
-### [linkedin-to-notion](https://github.com/vertexcover-io/vibe-tools/tree/master/linkedin-to-notion#readme) (2026-10-10 04:35)
-
-Chrome extension that clips LinkedIn profiles into a Notion database, from the profile page or by right-clicking a name in any list, capturing name, URL, headline, company, title and location while blocking duplicates by normalized profile URL.
-
-### [electron-mod](https://github.com/vertexcover-io/vibe-tools/tree/master/electron-mod#readme) (2026-10-10 04:35)
-
-Inspects, patches, repacks and re-signs any installed Electron app on macOS, handling asar integrity and fuse checks, stable self-signed identities so logins persist, and auto-update neutering; a companion slash command plans and self-tests the mod with Claude.
-
-### [hn-hiring-classifier](https://github.com/vertexcover-io/vibe-tools/tree/master/hn-hiring-classifier#readme) (2026-10-10 04:35)
-
-Classifies an "Ask HN: Who is hiring?" post, job page, or pasted text into 16 structured fields (work mode, region, salary bucket, company stage, job functions, and more) in a single call to TypeSafe's Jev model.
+Keyboard-driven local web app for triaging job applicants stored in a Notion database: it lists candidates for a position by status, shows score, notes, links and resume side by side, and accepts, parks or rejects each with one key, sending a rejection email through Gmail.
 
 ### [video-lens](https://github.com/vertexcover-io/vibe-tools/tree/master/video-lens#readme) (2026-10-10 04:35)
 
 Fetches a YouTube video's timestamped transcript and caches it locally so it can be read, searched, sliced by time range, or summarized; also ships as a Claude Code skill that answers questions from the transcript.
 
-### [browser-flows](https://github.com/vertexcover-io/vibe-tools/tree/master/browser-flows#readme) (2026-10-10 04:35)
+### [hn-hiring-classifier](https://github.com/vertexcover-io/vibe-tools/tree/master/hn-hiring-classifier#readme) (2026-10-10 04:35)
 
-Records a browser task once through a Chrome extension that captures clicks, typing and spoken narration, converts it into a JSON flow with named inputs, and replays it later through Claude in Chrome with fast deterministic steps and model-driven recovery only when a step breaks.
+Classifies an "Ask HN: Who is hiring?" post, job page, or pasted text into 16 structured fields (work mode, region, salary bucket, company stage, job functions, and more) in a single call to TypeSafe's Jev model.
+
+### [linkedin-to-notion](https://github.com/vertexcover-io/vibe-tools/tree/master/linkedin-to-notion#readme) (2026-10-10 04:35)
+
+Chrome extension that clips LinkedIn profiles into a Notion database, from the profile page or by right-clicking a name in any list, capturing name, URL, headline, company, title and location while blocking duplicates by normalized profile URL.
 
 ### [granola-cli](https://github.com/vertexcover-io/vibe-tools/tree/master/granola-cli#readme) (2026-10-10 04:35)
 
 Command-line access to Granola meeting notes and transcripts through its private API: filter meetings by name, attendee, date or folder, then print the transcript or AI notes, authenticating from the local desktop app's session file.
 
-### [hiring-triage](https://github.com/vertexcover-io/vibe-tools/tree/master/hiring-triage#readme) (2026-10-10 04:35)
+### [electron-mod](https://github.com/vertexcover-io/vibe-tools/tree/master/electron-mod#readme) (2026-10-10 04:35)
 
-Keyboard-driven local web app for triaging job applicants stored in a Notion database: it lists candidates for a position by status, shows score, notes, links and resume side by side, and accepts, parks or rejects each with one key, sending a rejection email through Gmail.
+Inspects, patches, repacks and re-signs any installed Electron app on macOS, handling asar integrity and fuse checks, stable self-signed identities so logins persist, and auto-update neutering; a companion slash command plans and self-tests the mod with Claude.
 
 ### [spawn-claude](https://github.com/vertexcover-io/vibe-tools/tree/master/spawn-claude#readme) (2026-10-10 04:35)
 
 Launches another Claude Code session from the command line with pluggable surface (tmux, cmux, Ghostty, Terminal.app or headless), mode (interactive or headless), and starting context (fresh, parent-session summary, or forked transcript).
 
-### [pin](https://github.com/vertexcover-io/vibe-tools/tree/master/pin#readme) (2026-05-02 12:10)
+### [browser-flows](https://github.com/vertexcover-io/vibe-tools/tree/master/browser-flows#readme) (2026-10-10 04:35)
 
-A SQLite-backed CLI bookmark manager with nested folders, tags, and Claude-powered natural-language add/search — describe a bookmark in English and Claude fetches the page, infers metadata, and files it; search by intent ("that ml paper about attention") and the matched URL goes straight to the clipboard.
+Records a browser task once through a Chrome extension that captures clicks, typing and spoken narration, converts it into a JSON flow with named inputs, and replays it later through Claude in Chrome with fast deterministic steps and model-driven recovery only when a step breaks.
+
+### [ccpack](https://github.com/vertexcover-io/vibe-tools/tree/master/ccpack#readme) (2026-10-10 04:35)
+
+Picks a Claude Code session from an fzf list with a readable conversation preview and zips it, or serves the same picker and transcripts as a local web UI with a download button.
 
 ### [aibash](https://github.com/vertexcover-io/vibe-tools/tree/master/aibash#readme) (2026-05-02 12:10)
 
 Translates an English description into a concrete bash command using the Claude CLI, with the current directory's file listing passed as context so requests like "delete the largest file" resolve to real filenames. Optionally copies the result to the clipboard or executes it after a confirmation prompt.
+
+### [pin](https://github.com/vertexcover-io/vibe-tools/tree/master/pin#readme) (2026-05-02 12:10)
+
+A SQLite-backed CLI bookmark manager with nested folders, tags, and Claude-powered natural-language add/search — describe a bookmark in English and Claude fetches the page, infers metadata, and files it; search by intent ("that ml paper about attention") and the matched URL goes straight to the clipboard.
 
 <!--[[[end]]]-->
 
